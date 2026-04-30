@@ -1,0 +1,59 @@
+# Claude / AI tooling
+agents/
+skills/
+PRPs/
+CLAUDE.md
+INITIAL.md
+.claude/
+brandstyle/
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Database (local dev)
+prisma/dev.db
+prisma/dev.db-journal
+prisma/*.db
+**/prisma/prisma/
+
+# Uploads
+public/uploads/
+
+# Testing
+coverage/
+.nyc_output
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# pnpm
+.pnpm-store/

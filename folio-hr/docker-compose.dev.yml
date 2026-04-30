@@ -1,0 +1,19 @@
+version: '3.9'
+
+services:
+  # ─── PostgreSQL (dev) ────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: folio-hr-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: folio
+      POSTGRES_PASSWORD: foliopassword
+      POSTGRES_DB: folio_hr_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_dev_data:

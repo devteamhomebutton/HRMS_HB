@@ -1,0 +1,236 @@
+// prisma/schema.prisma
+// SQLite for local dev — enums not supported, using String with TypeScript union types
+// To switch to PostgreSQL: change provider to "postgresql" and update DATABASE_URL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── String-typed enum values (enforced at TypeScript layer) ──────────────────
+// Role:             ADMIN | HR | MANAGER | EMPLOYEE
+// PersonStatus:     ACTIVE | INACTIVE | ON_LEAVE
+// AttendanceType:   PRESENT | ABSENT | HALF_DAY | WFH | HOLIDAY | WEEKEND
+// OnboardingStatus: IN_PROGRESS | COMPLETED | PAUSED
+// TaskCategory:     DOCUMENTS | EQUIPMENT | INTROS | OTHER
+// TaskPhase:        PRE_JOINING | DAY_1 | WEEK_1 | MONTH_1
+// FieldType:        TEXT | NUMBER | DATE | SELECT | BOOLEAN
+// FieldVisibility:  ALL | HR_ONLY | MANAGER_ONLY
+// HolidayType:      NATIONAL | OPTIONAL
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("EMPLOYEE")  // Role union
+  personId     String?  @unique
+  person       Person?  @relation(fields: [personId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  announcements Announcement[]
+
+  @@map("users")
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  accentColor String
+  headId      String?
+  createdAt   DateTime @default(now())
+
+  people              Person[]
+  onboardingTemplates OnboardingTemplate[]
+  customFields        CustomField[]
+
+  @@map("departments")
+}
+
+model Person {
+  id            String    @id @default(cuid())
+  employeeId    String    @unique
+  firstName     String
+  lastName      String
+  email         String    @unique
+  phone         String?
+  avatar        String?
+  dateOfBirth   DateTime?
+  dateOfJoining DateTime
+  departmentId  String
+  department    Department @relation(fields: [departmentId], references: [id])
+  managerId     String?
+  manager       Person?   @relation("PersonReports", fields: [managerId], references: [id])
+  reports       Person[]  @relation("PersonReports")
+  jobTitle      String
+  status        String    @default("ACTIVE")  // PersonStatus union
+  userId        String?   @unique
+  user          User?
+
+  customFieldValues CustomFieldValue[]
+  onboardingRecords OnboardingRecord[]
+  assignedTasks     OnboardingTask[]   @relation("AssignedTasks")
+  completedTasks    OnboardingTask[]   @relation("CompletedTasks")
+  attendanceRecords AttendanceRecord[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("people")
+}
+
+model CustomField {
+  id           String   @id @default(cuid())
+  name         String
+  type         String   // FieldType union: TEXT | NUMBER | DATE | SELECT | BOOLEAN
+  required     Boolean  @default(false)
+  visibility   String   @default("ALL")  // FieldVisibility union
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  options      String   @default("[]")  // JSON array as string
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  values CustomFieldValue[]
+
+  @@map("custom_fields")
+}
+
+model CustomFieldValue {
+  id       String      @id @default(cuid())
+  personId String
+  person   Person      @relation(fields: [personId], references: [id], onDelete: Cascade)
+  fieldId  String
+  field    CustomField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  value    String
+
+  @@unique([personId, fieldId])
+  @@map("custom_field_values")
+}
+
+model OnboardingTemplate {
+  id           String      @id @default(cuid())
+  name         String
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  tasks        String      @default("[]")  // JSON array as string
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  records OnboardingRecord[]
+
+  @@map("onboarding_templates")
+}
+
+model OnboardingRecord {
+  id         String             @id @default(cuid())
+  personId   String
+  person     Person             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  templateId String
+  template   OnboardingTemplate @relation(fields: [templateId], references: [id])
+  startDate  DateTime
+  status     String             @default("IN_PROGRESS")  // OnboardingStatus union
+  tasks      OnboardingTask[]
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@map("onboarding_records")
+}
+
+model OnboardingTask {
+  id            String           @id @default(cuid())
+  recordId      String
+  record        OnboardingRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  title         String
+  category      String           // TaskCategory union: DOCUMENTS | EQUIPMENT | INTROS | OTHER
+  required      Boolean          @default(true)
+  dueDate       DateTime?
+  assignedToId  String?
+  assignedTo    Person?          @relation("AssignedTasks", fields: [assignedToId], references: [id])
+  completedAt   DateTime?
+  completedById String?
+  completedBy   Person?          @relation("CompletedTasks", fields: [completedById], references: [id])
+  phase         String           @default("DAY_1")  // TaskPhase union
+  order         Int              @default(0)
+
+  @@map("onboarding_tasks")
+}
+
+model AttendanceRecord {
+  id          String   @id @default(cuid())
+  personId    String
+  person      Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  date        DateTime
+  checkIn     DateTime?
+  checkOut    DateTime?
+  type        String   @default("PRESENT")  // AttendanceType union
+  lat         Float?
+  lng         Float?
+  ipAddress   String?
+  hoursLogged Float?
+  notes       String?
+  markedBy    String?  // personId of admin/HR who marked this record
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  timeEntries TimeEntry[]
+
+  @@unique([personId, date])
+  @@index([personId, date])
+  @@map("attendance_records")
+}
+
+model TimeEntry {
+  id                 String           @id @default(cuid())
+  attendanceRecordId String
+  attendanceRecord   AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+  checkIn            DateTime
+  checkOut           DateTime?
+  duration           Float?           // hours for this entry
+  lat                Float?
+  lng                Float?
+  ipAddress          String?
+  createdAt          DateTime         @default(now())
+
+  @@index([attendanceRecordId])
+  @@map("time_entries")
+}
+
+model Shift {
+  id                 String   @id @default(cuid())
+  name               String
+  startTime          String
+  endTime            String
+  gracePeriodMinutes Int      @default(15)
+  workDays           String   @default("[1,2,3,4,5]")  // JSON array as string
+  isDefault          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  @@map("shifts")
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  name      String
+  date      DateTime
+  type      String   @default("NATIONAL")  // HolidayType union: NATIONAL | OPTIONAL
+  year      Int
+  createdAt DateTime @default(now())
+
+  @@map("holidays")
+}
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  createdAt   DateTime @default(now())
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
+
+  @@map("announcements")
+}

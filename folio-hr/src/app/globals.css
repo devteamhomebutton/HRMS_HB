@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── HomeButton Brand Font: Guggenheim Sans ─────────────────────────────── */
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-Thin.ttf') format('truetype'); font-weight: 100; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-ExtraLight.ttf') format('truetype'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-ExtraLightItalic.ttf') format('truetype'); font-weight: 200; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-LightItalic.ttf') format('truetype'); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-RegularItalic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-MediumItalic.ttf') format('truetype'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-SemiBoldItalic.ttf') format('truetype'); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-BoldItalic.ttf') format('truetype'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-ExtraBold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-ExtraBoldItalic.ttf') format('truetype'); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-Black.ttf') format('truetype'); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GuggenheimSans'; src: url('/fonts/GuggenheimSans-BlackItalic.ttf') format('truetype'); font-weight: 900; font-style: italic; font-display: swap; }
+
+@layer base {
+  :root {
+    /* ── HomeButton Brand Colors (exact from homebutton.tech CSS) ───────── */
+    --brand-primary:       #6347AE;   /* --color-primary-500  — main CTA       */
+    --brand-primary-hover: #543C96;   /* --color-primary-600  — hover          */
+    --brand-primary-light: #9A84D6;   /* --color-primary-400  — light accent   */
+    --brand-primary-pale:  #F1EEFA;   /* --color-primary-100  — pale bg        */
+    --brand-gradient:      linear-gradient(90deg, #2BADFF 0%, #6D5ED7 100%);
+    --brand-white:         #FFFFFF;
+
+    /* ── App Surfaces ────────────────────────────────────────────────────── */
+    --bg-app:       #F3F4F6;           /* --color-bg-100 from site              */
+    --bg-card:      #FFFFFF;
+    --bg-header:    #FFFFFF;           /* --color-primary-800 — dark purple     */
+    --bg-sidebar:   #FFFFFF;           /* --color-primary-900 — deepest purple  */
+
+    /* ── Text ────────────────────────────────────────────────────────────── */
+    --text-primary:   #1A1A1A;         /* --color-text-primary from site        */
+    --text-secondary: #3B414B;         /* --color-text-secondary from site      */
+    --text-tertiary:  #6B7280;         /* --color-text-tertiary from site       */
+    --text-inverse:   #FFFFFF;
+
+    /* ── Borders ─────────────────────────────────────────────────────────── */
+    --border:        #E5E7EB;          /* --color-bg-200 from site              */
+    --border-strong: #D1D5DB;          /* --color-bg-300 from site              */
+
+    /* ── Status Colors ───────────────────────────────────────────────────── */
+    --success: #22C55E;                /* --color-success-default from site     */
+    --warning: #F59E0B;                /* --color-warning-default from site     */
+    --danger:  #EF4444;                /* --color-error-default from site       */
+    --info:    #6347AE;
+
+    /* ── shadcn/ui compatibility ─────────────────────────────────────────── */
+    --background:          220 14% 96%;    /* #F3F4F6 */
+    --foreground:          0 0% 10%;       /* #1A1A1A */
+    --card:                0 0% 100%;
+    --card-foreground:     0 0% 10%;
+    --popover:             0 0% 100%;
+    --popover-foreground:  0 0% 10%;
+    --primary:             262 30% 48%;    /* #6347AE */
+    --primary-foreground:  0 0% 100%;
+    --secondary:           262 22% 40%;    /* #543C96 */
+    --secondary-foreground: 0 0% 100%;
+    --muted:               220 14% 96%;
+    --muted-foreground:    220 9% 46%;     /* #6B7280 */
+    --accent:              262 100% 93%;   /* #F1EEFA */
+    --accent-foreground:   262 30% 48%;
+    --destructive:         0 84% 60%;      /* #EF4444 */
+    --destructive-foreground: 0 0% 100%;
+    --border:              220 13% 91%;    /* #E5E7EB */
+    --input:               220 13% 91%;
+    --ring:                262 30% 48%;    /* #6347AE */
+    --radius:              0.75rem;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'GuggenheimSans', system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1 { font-weight: 700; letter-spacing: -0.02em; }
+  h2 { font-weight: 600; letter-spacing: -0.015em; }
+  h3 { font-weight: 600; letter-spacing: -0.01em; }
+  h4, h5, h6 { font-weight: 500; }
+}
+
+@layer components {
+  /* ── Card ─────────────────────────────────────────────────────────────── */
+  .card {
+    @apply bg-white rounded-xl border border-[#E5E7EB] p-6 shadow-sm transition-shadow hover:shadow-md;
+  }
+
+  /* ── Brand mark ───────────────────────────────────────────────────────── */
+  .brand-mark {
+    font-family: 'GuggenheimSans', sans-serif;
+    font-weight: 700;
+    font-size: 1.375rem;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+  }
+
+  .brand-mark-dark {
+    font-family: 'GuggenheimSans', sans-serif;
+    font-weight: 700;
+    font-size: 1.375rem;
+    letter-spacing: -0.03em;
+    color: #000000;
+  }
+
+  /* ── Accent bars (announcements, callouts) ────────────────────────────── */
+  .accent-bar        { @apply border-l-4 pl-3; border-color: #6347AE; }
+  .accent-bar-violet { @apply border-l-4 pl-3; border-color: #9A84D6; }
+  .accent-bar-dark   { @apply border-l-4 pl-3; border-color: #1A1A1A; }
+
+  /* ── Status pills ─────────────────────────────────────────────────────── */
+  .pill-active   { @apply inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700; }
+  .pill-inactive { @apply inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600; }
+  .pill-on-leave { @apply inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700; }
+
+  /* ── Attendance calendar cells ────────────────────────────────────────── */
+  .att-present  { @apply bg-[#6347AE]/15 text-[#6347AE] font-medium; }
+  .att-absent   { @apply bg-red-50 text-red-600 font-medium; }
+  .att-wfh      { @apply bg-[#9A84D6]/15 text-[#9A84D6] font-medium; }
+  .att-half-day { @apply bg-amber-50 text-amber-600 font-medium; }
+  .att-holiday  { @apply bg-[#E5E7EB] text-[#6B7280]; }
+  .att-weekend  { @apply bg-gray-50 text-gray-400; }
+}
+
+@layer utilities {
+  /* ── Sidebar scrollbar ────────────────────────────────────────────────── */
+  .sidebar-scroll { scrollbar-width: thin; scrollbar-color: #543C96 transparent; }
+  .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+  .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background-color: #543C96; border-radius: 2px; }
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  .page-container { @apply p-8 max-w-[1400px] mx-auto; }
+  .section-title  { @apply text-lg font-semibold tracking-tight text-[#1A1A1A] mb-6; }
+
+  /* ── Brand gradients ──────────────────────────────────────────────────── */
+  .gradient-brand      { background: linear-gradient(135deg, #EDE9FE 0%, #A78BFA 35%, #6347AE 65%, #6347AE 100%); }
+  .gradient-brand-text {
+    background: linear-gradient(135deg, #6347AE 0%, #9A84D6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-violet     { background: linear-gradient(135deg, #9A84D6 0%, #6347AE 100%); }
+}
