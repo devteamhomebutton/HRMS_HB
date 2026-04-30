@@ -22,10 +22,9 @@ dist/
 .env.test.local
 .env.production.local
 
-# Database
-prisma/dev.db
+# Database (journal only — dev.db is committed with seed data)
 prisma/dev.db-journal
-prisma/*.db
+prisma/prisma/
 
 # Uploads (user-generated content)
 public/uploads/

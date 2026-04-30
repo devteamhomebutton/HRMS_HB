@@ -23,10 +23,8 @@ dist/
 .env.local
 .env.*.local
 
-# Database (local dev)
-prisma/dev.db
+# Database (journal & nested copies)
 prisma/dev.db-journal
-prisma/*.db
 **/prisma/prisma/
 
 # Uploads
