@@ -4,10 +4,13 @@ import { db } from '@/lib/db'
 import { z } from 'zod'
 
 const updatePersonSchema = z.object({
-  firstName: z.string().min(1).optional(),
-  lastName: z.string().min(1).optional(),
-  phone: z.string().optional(),
-  jobTitle: z.string().optional(),
+  firstName: z.string().trim().min(1).optional(),
+  lastName: z.string().trim().min(1).optional(),
+  email: z.string().trim().email().optional(),
+  phone: z.string().trim().regex(/^\+?[\d\s\-()]{7,15}$/, 'Invalid phone number').optional().or(z.literal('')),
+  dateOfBirth: z.string().refine((v) => !v || !isNaN(Date.parse(v)), 'Invalid date').optional().or(z.literal('')),
+  jobTitle: z.string().trim().optional(),
+  departmentId: z.string().optional(),
   managerId: z.string().optional().nullable(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'ON_LEAVE']).optional(),
   avatar: z.string().optional(),
@@ -66,9 +69,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ success: false, error: parsed.error.message }, { status: 400 })
   }
 
+  const { dateOfBirth, ...rest } = parsed.data
+  const updateData: Record<string, unknown> = { ...rest }
+  if (dateOfBirth !== undefined) {
+    updateData.dateOfBirth = dateOfBirth ? new Date(dateOfBirth) : null
+  }
+
   const person = await db.person.update({
     where: { id },
-    data: parsed.data,
+    data: updateData,
     include: { department: true },
   })
 

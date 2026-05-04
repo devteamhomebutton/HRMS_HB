@@ -6,15 +6,15 @@ import bcrypt from 'bcryptjs'
 import { generateEmployeeId } from '@/lib/utils'
 
 const createPersonSchema = z.object({
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  email: z.string().email(),
-  phone: z.string().optional(),
-  dateOfBirth: z.string().optional(),
-  dateOfJoining: z.string(),
-  departmentId: z.string(),
+  firstName: z.string().trim().min(1, 'First name is required'),
+  lastName: z.string().trim().min(1, 'Last name is required'),
+  email: z.string().trim().email('Valid email required'),
+  phone: z.string().trim().regex(/^\+?[\d\s\-()]{7,15}$/, 'Invalid phone number').optional().or(z.literal('')),
+  dateOfBirth: z.string().refine((v) => !v || !isNaN(Date.parse(v)), 'Invalid date').optional().or(z.literal('')),
+  dateOfJoining: z.string().refine((v) => !isNaN(Date.parse(v)), 'Invalid date'),
+  departmentId: z.string().min(1),
   managerId: z.string().optional(),
-  jobTitle: z.string().min(1),
+  jobTitle: z.string().trim().min(1, 'Job title is required'),
   role: z.enum(['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE']).default('EMPLOYEE'),
 })
 
@@ -175,7 +175,7 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { success: true, data: { person, onboardingId, tempPassword } },
+    { success: true, data: { person, onboardingId } },
     { status: 201 }
   )
 }

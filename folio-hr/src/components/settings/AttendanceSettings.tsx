@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { Shift, Holiday, HolidayType } from '@/types/index'
 
 interface AttendanceSettingsProps {
@@ -79,6 +80,9 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
   const [editingShift, setEditingShift] = useState<Shift | null>(null)
   const [shiftForm, setShiftForm] = useState<ShiftFormState>(defaultShiftForm)
   const [shiftSaving, setShiftSaving] = useState(false)
+
+  const [deleteShiftTarget, setDeleteShiftTarget] = useState<Shift | null>(null)
+  const [deleteHolidayTarget, setDeleteHolidayTarget] = useState<Holiday | null>(null)
 
   // Holiday dialog state
   const [holidayDialogOpen, setHolidayDialogOpen] = useState(false)
@@ -162,11 +166,11 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
     }
   }
 
-  async function handleDeleteShift(shift: Shift) {
-    if (!window.confirm(`Delete shift "${shift.name}"?`)) return
+  async function handleDeleteShiftConfirm() {
+    if (!deleteShiftTarget) return
 
     try {
-      const res = await fetch(`/api/settings/shifts/${shift.id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/settings/shifts/${deleteShiftTarget.id}`, { method: 'DELETE' })
       const data = (await res.json()) as { success: boolean; error?: string }
       if (!data.success) {
         toast.error(data.error ?? 'Failed to delete shift')
@@ -176,6 +180,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
       }
     } catch {
       toast.error('Network error')
+    } finally {
+      setDeleteShiftTarget(null)
     }
   }
 
@@ -244,11 +250,11 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
     }
   }
 
-  async function handleDeleteHoliday(holiday: Holiday) {
-    if (!window.confirm(`Delete holiday "${holiday.name}"?`)) return
+  async function handleDeleteHolidayConfirm() {
+    if (!deleteHolidayTarget) return
 
     try {
-      const res = await fetch(`/api/settings/holidays/${holiday.id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/settings/holidays/${deleteHolidayTarget.id}`, { method: 'DELETE' })
       const data = (await res.json()) as { success: boolean; error?: string }
       if (!data.success) {
         toast.error(data.error ?? 'Failed to delete holiday')
@@ -258,6 +264,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
       }
     } catch {
       toast.error('Network error')
+    } finally {
+      setDeleteHolidayTarget(null)
     }
   }
 
@@ -266,51 +274,51 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1A1A] tracking-tight">Attendance Settings</h1>
-        <p className="text-sm text-[#6B7280] mt-1">Configure shifts and holidays</p>
+        <h1 className="text-2xl font-bold text-content-primary tracking-tight">Attendance Settings</h1>
+        <p className="text-sm text-content-tertiary mt-1">Configure shifts and holidays</p>
       </div>
 
       {/* ── Shifts Section ──────────────────────────────────────────────── */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-[#1A1A1A]">Shifts</h2>
+          <h2 className="text-lg font-semibold text-content-primary">Shifts</h2>
           <Button size="sm" onClick={openAddShift}>
             <Plus className="h-4 w-4" />
             Add Shift
           </Button>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+        <div className="bg-white rounded-xl border border-app-border overflow-hidden">
           {shifts.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-[#6B7280] text-sm">No shifts configured yet.</p>
+              <p className="text-content-tertiary text-sm">No shifts configured yet.</p>
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F3F4F6]">
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Shift Name</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Hours</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Grace Period</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Work Days</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Default</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Actions</th>
+                <tr className="border-b border-app-border bg-app-bg">
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Shift Name</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Hours</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Grace Period</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Work Days</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Default</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {shifts.map((shift) => (
-                  <tr key={shift.id} className="border-b border-[#E5E7EB] last:border-0 hover:bg-[#F3F4F6]/50">
-                    <td className="px-4 py-3 font-medium text-[#1A1A1A]">{shift.name}</td>
-                    <td className="px-4 py-3 text-[#3B414B]">
+                  <tr key={shift.id} className="border-b border-app-border last:border-0 hover:bg-app-bg/50">
+                    <td className="px-4 py-3 font-medium text-content-primary">{shift.name}</td>
+                    <td className="px-4 py-3 text-content-secondary">
                       {shift.startTime} – {shift.endTime}
                     </td>
-                    <td className="px-4 py-3 text-[#3B414B]">{shift.gracePeriodMinutes} min</td>
+                    <td className="px-4 py-3 text-content-secondary">{shift.gracePeriodMinutes} min</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {ALL_DAYS.filter((d) => shift.workDays.includes(d)).map((d) => (
                           <span
                             key={d}
-                            className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-[#6347AE]/10 text-[#6347AE]"
+                            className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-brand-primary/10 text-brand-primary"
                           >
                             {DAY_LABELS[d]}
                           </span>
@@ -319,11 +327,11 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
                     </td>
                     <td className="px-4 py-3">
                       {shift.isDefault ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#6347AE] text-white">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand-primary text-white">
                           Default
                         </span>
                       ) : (
-                        <span className="text-[#6B7280] text-xs">—</span>
+                        <span className="text-content-tertiary text-xs">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -339,7 +347,7 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDeleteShift(shift)}
+                          onClick={() => setDeleteShiftTarget(shift)}
                           className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -357,33 +365,33 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
       {/* ── Holidays Section ────────────────────────────────────────────── */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-[#1A1A1A]">Holidays — {currentYear}</h2>
+          <h2 className="text-lg font-semibold text-content-primary">Holidays — {currentYear}</h2>
           <Button size="sm" onClick={openAddHoliday}>
             <Plus className="h-4 w-4" />
             Add Holiday
           </Button>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+        <div className="bg-white rounded-xl border border-app-border overflow-hidden">
           {holidays.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-[#6B7280] text-sm">No holidays defined for {currentYear}.</p>
+              <p className="text-content-tertiary text-sm">No holidays defined for {currentYear}.</p>
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F3F4F6]">
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Holiday</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Date</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Type</th>
-                  <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Actions</th>
+                <tr className="border-b border-app-border bg-app-bg">
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Holiday</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Date</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Type</th>
+                  <th className="text-left px-4 py-3 text-content-secondary font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {holidays.map((holiday) => (
-                  <tr key={holiday.id} className="border-b border-[#E5E7EB] last:border-0 hover:bg-[#F3F4F6]/50">
-                    <td className="px-4 py-3 font-medium text-[#1A1A1A]">{holiday.name}</td>
-                    <td className="px-4 py-3 text-[#3B414B]">
+                  <tr key={holiday.id} className="border-b border-app-border last:border-0 hover:bg-app-bg/50">
+                    <td className="px-4 py-3 font-medium text-content-primary">{holiday.name}</td>
+                    <td className="px-4 py-3 text-content-secondary">
                       {new Date(holiday.date).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -394,8 +402,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                           holiday.type === 'NATIONAL'
-                            ? 'bg-[#6347AE]/10 text-[#6347AE]'
-                            : 'bg-[#9A84D6]/10 text-[#9A84D6]'
+                            ? 'bg-brand-primary/10 text-brand-primary'
+                            : 'bg-brand-400/10 text-brand-400'
                         }`}
                       >
                         {holiday.type === 'NATIONAL' ? 'National' : 'Optional'}
@@ -414,7 +422,7 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDeleteHoliday(holiday)}
+                          onClick={() => setDeleteHolidayTarget(holiday)}
                           className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -428,6 +436,24 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
           )}
         </div>
       </section>
+
+      <ConfirmDialog
+        open={!!deleteShiftTarget}
+        onOpenChange={(open) => { if (!open) setDeleteShiftTarget(null) }}
+        title="Delete Shift"
+        description={`Are you sure you want to delete "${deleteShiftTarget?.name}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDeleteShiftConfirm}
+      />
+
+      <ConfirmDialog
+        open={!!deleteHolidayTarget}
+        onOpenChange={(open) => { if (!open) setDeleteHolidayTarget(null) }}
+        title="Delete Holiday"
+        description={`Are you sure you want to delete "${deleteHolidayTarget?.name}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDeleteHolidayConfirm}
+      />
 
       {/* ── Shift Dialog ────────────────────────────────────────────────── */}
       <Dialog open={shiftDialogOpen} onOpenChange={(open) => { if (!open) closeShiftDialog() }}>
@@ -490,8 +516,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
                     key={day}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer text-sm transition-colors ${
                       shiftForm.workDays.includes(day)
-                        ? 'bg-[#6347AE] border-[#6347AE] text-white'
-                        : 'bg-white border-[#E5E7EB] text-[#3B414B] hover:bg-[#F3F4F6]'
+                        ? 'bg-brand-primary border-brand-primary text-white'
+                        : 'bg-white border-app-border text-content-secondary hover:bg-app-bg'
                     }`}
                   >
                     <Checkbox

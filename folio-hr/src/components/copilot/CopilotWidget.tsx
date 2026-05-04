@@ -96,7 +96,7 @@ export function CopilotWidget() {
       {/* Floating Action Button */}
       <button
         onClick={() => (open ? handleClose() : setOpen(true))}
-        className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-[#9A84D6] hover:bg-[#6347AE] text-white shadow-lg transition-all flex items-center justify-center"
+        className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-brand-400 hover:bg-brand-primary text-white shadow-lg transition-all flex items-center justify-center"
         aria-label={open ? 'Close AI Copilot' : 'Open AI Copilot'}
       >
         {open ? <X className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
@@ -104,15 +104,15 @@ export function CopilotWidget() {
 
       {/* Slide-over Panel */}
       {open && (
-        <div className="fixed right-0 top-0 bottom-0 z-40 w-[380px] bg-white shadow-2xl flex flex-col border-l border-[#E5E7EB]">
+        <div className="fixed right-0 top-0 bottom-0 z-40 w-[380px] bg-white shadow-2xl flex flex-col border-l border-app-border">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
+          <div className="flex items-center justify-between p-4 border-b border-app-border">
             <div>
-              <h3 className="font-semibold text-[#1A1A1A] text-sm">Folio AI</h3>
-              <p className="text-[10px] text-[#6B7280]">Powered by Claude</p>
+              <h3 className="font-semibold text-content-primary text-sm">Folio AI</h3>
+              <p className="text-[10px] text-content-tertiary">Powered by Claude</p>
             </div>
             <button onClick={handleClose} aria-label="Close panel">
-              <X className="h-4 w-4 text-[#9A84D6]" />
+              <X className="h-4 w-4 text-brand-400" />
             </button>
           </div>
 
@@ -121,7 +121,7 @@ export function CopilotWidget() {
             {!activeCapability ? (
               /* Capability Cards */
               <div className="space-y-3">
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-content-tertiary">
                   What can I help you with?
                 </p>
                 {CAPABILITIES.map(cap => (
@@ -134,15 +134,15 @@ export function CopilotWidget() {
                         runCapability(cap.id)
                       }
                     }}
-                    className="w-full text-left p-3 rounded-xl border border-[#E5E7EB] hover:bg-[#F1EEFA] hover:border-[#6347AE] transition-colors"
+                    className="w-full text-left p-3 rounded-xl border border-app-border hover:bg-brand-100 hover:border-brand-primary transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{cap.icon}</span>
                       <div>
-                        <p className="text-sm font-medium text-[#1A1A1A]">
+                        <p className="text-sm font-medium text-content-primary">
                           {cap.title}
                         </p>
-                        <p className="text-xs text-[#6B7280]">
+                        <p className="text-xs text-content-tertiary">
                           {cap.description}
                         </p>
                       </div>
@@ -154,7 +154,7 @@ export function CopilotWidget() {
               /* Announcement Topic Input */
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm font-medium text-[#1A1A1A] mb-2">
+                  <p className="text-sm font-medium text-content-primary mb-2">
                     What&apos;s the announcement about?
                   </p>
                   <Input
@@ -177,13 +177,13 @@ export function CopilotWidget() {
                     })
                   }
                   disabled={!announcementTopic.trim() || loading}
-                  className="w-full bg-[#9A84D6] hover:bg-[#6347AE] text-white"
+                  className="w-full bg-brand-400 hover:bg-brand-primary text-white"
                 >
                   Generate Draft
                 </Button>
                 <button
                   onClick={handleBack}
-                  className="text-xs text-[#6347AE] hover:underline"
+                  className="text-xs text-brand-primary hover:underline"
                 >
                   Back
                 </button>
@@ -194,23 +194,23 @@ export function CopilotWidget() {
                 <div className="mb-3 flex items-center justify-between">
                   <button
                     onClick={handleBack}
-                    className="text-xs text-[#6347AE] hover:underline"
+                    className="text-xs text-brand-primary hover:underline"
                   >
                     Back
                   </button>
                   {!loading && response && (
                     <button
                       onClick={() => navigator.clipboard.writeText(response)}
-                      className="text-xs text-[#6347AE] hover:text-[#9A84D6]"
+                      className="text-xs text-brand-primary hover:text-brand-400"
                     >
                       Copy
                     </button>
                   )}
                 </div>
-                <div className="text-sm text-[#1A1A1A] leading-relaxed whitespace-pre-wrap">
+                <div className="text-sm text-content-primary leading-relaxed whitespace-pre-wrap">
                   {response}
                   {loading && (
-                    <span className="inline-block w-1.5 h-4 bg-[#6347AE] animate-pulse ml-0.5" />
+                    <span className="inline-block w-1.5 h-4 bg-brand-primary animate-pulse ml-0.5" />
                   )}
                 </div>
               </div>

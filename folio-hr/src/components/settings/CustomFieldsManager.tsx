@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { FieldType, FieldVisibility, Department } from '@/types/index'
 
 interface CustomFieldWithDepartment {
@@ -70,8 +71,8 @@ const TYPE_COLORS: Record<FieldType, string> = {
 
 const VISIBILITY_COLORS: Record<FieldVisibility, string> = {
   ALL: 'bg-green-100 text-green-700',
-  HR_ONLY: 'bg-[#6347AE]/10 text-[#6347AE]',
-  MANAGER_ONLY: 'bg-[#9A84D6]/10 text-[#9A84D6]',
+  HR_ONLY: 'bg-brand-primary/10 text-brand-primary',
+  MANAGER_ONLY: 'bg-brand-400/10 text-brand-400',
 }
 
 const VISIBILITY_LABELS: Record<FieldVisibility, string> = {
@@ -86,6 +87,7 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
   const [editingField, setEditingField] = useState<CustomFieldWithDepartment | null>(null)
   const [form, setForm] = useState<FieldFormState>(defaultForm)
   const [saving, setSaving] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<CustomFieldWithDepartment | null>(null)
 
   function openAddDialog() {
     setEditingField(null)
@@ -156,11 +158,11 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
     }
   }
 
-  async function handleDelete(field: CustomFieldWithDepartment) {
-    if (!window.confirm(`Delete field "${field.name}"? This cannot be undone.`)) return
+  async function handleDeleteConfirm() {
+    if (!deleteTarget) return
 
     try {
-      const res = await fetch(`/api/settings/custom-fields/${field.id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/settings/custom-fields/${deleteTarget.id}`, { method: 'DELETE' })
       const data = (await res.json()) as { success: boolean; error?: string }
       if (!data.success) {
         toast.error(data.error ?? 'Failed to delete field')
@@ -170,6 +172,8 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
       }
     } catch {
       toast.error('Network error')
+    } finally {
+      setDeleteTarget(null)
     }
   }
 
@@ -178,8 +182,8 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
       {/* Page header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A] tracking-tight">People Settings</h1>
-          <p className="text-sm text-[#6B7280] mt-1">Manage custom fields for employee profiles</p>
+          <h1 className="text-2xl font-bold text-content-primary tracking-tight">People Settings</h1>
+          <p className="text-sm text-content-tertiary mt-1">Manage custom fields for employee profiles</p>
         </div>
         <Button onClick={openAddDialog}>
           <Plus className="h-4 w-4" />
@@ -188,33 +192,33 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+      <div className="bg-white rounded-xl border border-app-border overflow-hidden">
         {fields.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-[#6B7280] text-sm">No custom fields yet. Add one to get started.</p>
+            <p className="text-content-tertiary text-sm">No custom fields yet. Add one to get started.</p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F3F4F6]">
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Field Name</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Type</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Department</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Visibility</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Required</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Actions</th>
+              <tr className="border-b border-app-border bg-app-bg">
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Field Name</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Type</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Department</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Visibility</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Required</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {fields.map((field) => (
-                <tr key={field.id} className="border-b border-[#E5E7EB] last:border-0 hover:bg-[#F3F4F6]/50">
-                  <td className="px-4 py-3 text-[#1A1A1A] font-medium">{field.name}</td>
+                <tr key={field.id} className="border-b border-app-border last:border-0 hover:bg-app-bg/50">
+                  <td className="px-4 py-3 text-content-primary font-medium">{field.name}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${TYPE_COLORS[field.type]}`}>
                       {field.type}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-[#3B414B]">
+                  <td className="px-4 py-3 text-content-secondary">
                     {field.department ? field.department.name : 'All departments'}
                   </td>
                   <td className="px-4 py-3">
@@ -224,12 +228,12 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
                   </td>
                   <td className="px-4 py-3">
                     {field.required ? (
-                      <span className="flex items-center gap-1 text-[#6347AE]">
+                      <span className="flex items-center gap-1 text-brand-primary">
                         <Check className="h-4 w-4" />
                         <span className="text-xs">Yes</span>
                       </span>
                     ) : (
-                      <span className="text-[#6B7280] text-xs">No</span>
+                      <span className="text-content-tertiary text-xs">No</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -245,7 +249,7 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDelete(field)}
+                        onClick={() => setDeleteTarget(field)}
                         className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -258,6 +262,15 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
           </table>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Delete Custom Field"
+        description={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDeleteConfirm}
+      />
 
       {/* Add / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) closeDialog() }}>
@@ -336,7 +349,7 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
                   onChange={(e) => setForm({ ...form, optionsText: e.target.value })}
                   placeholder="Option 1, Option 2, Option 3"
                   rows={3}
-                  className="flex w-full rounded-lg border border-[#ECEEED] bg-white px-3 py-2 text-sm text-[#0E1413] shadow-sm placeholder:text-[#8A918F] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#6347AE] resize-none"
+                  className="flex w-full rounded-lg border border-[#ECEEED] bg-white px-3 py-2 text-sm text-[#0E1413] shadow-sm placeholder:text-[#8A918F] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-primary resize-none"
                 />
               </div>
             )}

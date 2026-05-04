@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
 
   // Stream the response
   const stream = await anthropic.messages.stream({
-    model: 'claude-haiku-4-5-20251001',
+    model: 'claude-haiku-4-5-20250414',
     max_tokens: 500,
     system: systemPrompt,
     messages: [{ role: 'user', content: userMessage }],

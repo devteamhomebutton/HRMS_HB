@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { Department } from '@/types/index'
 
 interface PersonBasic {
@@ -69,6 +70,7 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
   const [editingDept, setEditingDept] = useState<DepartmentWithCount | null>(null)
   const [form, setForm] = useState<DeptFormState>(defaultForm)
   const [saving, setSaving] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<DepartmentWithCount | null>(null)
 
   function openAddDialog() {
     setEditingDept(null)
@@ -129,15 +131,19 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
     }
   }
 
-  async function handleDelete(dept: DepartmentWithCount) {
+  function handleDeleteClick(dept: DepartmentWithCount) {
     if (dept.memberCount > 0) {
       toast.error(`Cannot delete — department has ${dept.memberCount} member(s)`)
       return
     }
-    if (!window.confirm(`Delete department "${dept.name}"?`)) return
+    setDeleteTarget(dept)
+  }
+
+  async function handleDeleteConfirm() {
+    if (!deleteTarget) return
 
     try {
-      const res = await fetch(`/api/settings/departments/${dept.id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/settings/departments/${deleteTarget.id}`, { method: 'DELETE' })
       const data = (await res.json()) as { success: boolean; error?: string }
       if (!data.success) {
         toast.error(data.error ?? 'Failed to delete')
@@ -147,6 +153,8 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
       }
     } catch {
       toast.error('Network error')
+    } finally {
+      setDeleteTarget(null)
     }
   }
 
@@ -159,44 +167,44 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
   return (
     <section>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-[#1A1A1A]">Departments</h2>
+        <h2 className="text-lg font-semibold text-content-primary">Departments</h2>
         <Button size="sm" onClick={openAddDialog}>
           <Plus className="h-4 w-4" />
           Add Department
         </Button>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+      <div className="bg-white rounded-xl border border-app-border overflow-hidden">
         {departments.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-[#6B7280] text-sm">No departments yet.</p>
+            <p className="text-content-tertiary text-sm">No departments yet.</p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F3F4F6]">
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Department</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Color</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Head</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Members</th>
-                <th className="text-left px-4 py-3 text-[#3B414B] font-medium">Actions</th>
+              <tr className="border-b border-app-border bg-app-bg">
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Department</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Color</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Head</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Members</th>
+                <th className="text-left px-4 py-3 text-content-secondary font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {departments.map((dept) => (
-                <tr key={dept.id} className="border-b border-[#E5E7EB] last:border-0 hover:bg-[#F3F4F6]/50">
-                  <td className="px-4 py-3 font-medium text-[#1A1A1A]">{dept.name}</td>
+                <tr key={dept.id} className="border-b border-app-border last:border-0 hover:bg-app-bg/50">
+                  <td className="px-4 py-3 font-medium text-content-primary">{dept.name}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span
-                        className="h-5 w-5 rounded-full border border-[#E5E7EB] flex-shrink-0"
+                        className="h-5 w-5 rounded-full border border-app-border flex-shrink-0"
                         style={{ backgroundColor: dept.accentColor }}
                       />
-                      <span className="text-[#6B7280] text-xs font-mono">{dept.accentColor}</span>
+                      <span className="text-content-tertiary text-xs font-mono">{dept.accentColor}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[#3B414B]">{getHeadName(dept.headId)}</td>
-                  <td className="px-4 py-3 text-[#3B414B]">{dept.memberCount}</td>
+                  <td className="px-4 py-3 text-content-secondary">{getHeadName(dept.headId)}</td>
+                  <td className="px-4 py-3 text-content-secondary">{dept.memberCount}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <Button
@@ -210,7 +218,7 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDelete(dept)}
+                        onClick={() => handleDeleteClick(dept)}
                         className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -223,6 +231,15 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
           </table>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Delete Department"
+        description={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDeleteConfirm}
+      />
 
       {/* Add / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) closeDialog() }}>
@@ -254,7 +271,7 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
                     type="button"
                     onClick={() => setForm({ ...form, accentColor: color })}
                     className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
-                      form.accentColor === color ? 'border-[#1A1A1A] scale-110' : 'border-transparent'
+                      form.accentColor === color ? 'border-content-primary scale-110' : 'border-transparent'
                     }`}
                     style={{ backgroundColor: color }}
                     title={color}
@@ -262,14 +279,14 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
                 ))}
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#6B7280]">Custom:</span>
+                <span className="text-xs text-content-tertiary">Custom:</span>
                 <input
                   type="color"
                   value={form.accentColor}
                   onChange={(e) => setForm({ ...form, accentColor: e.target.value })}
-                  className="h-7 w-12 rounded cursor-pointer border border-[#E5E7EB]"
+                  className="h-7 w-12 rounded cursor-pointer border border-app-border"
                 />
-                <span className="text-xs font-mono text-[#3B414B]">{form.accentColor}</span>
+                <span className="text-xs font-mono text-content-secondary">{form.accentColor}</span>
               </div>
             </div>
 
