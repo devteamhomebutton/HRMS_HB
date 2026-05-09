@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { AttendanceSettings } from '@/components/settings/AttendanceSettings'
 import type { Shift, Holiday } from '@/types/index'
 
-export const metadata = { title: 'Attendance Settings' }
+export const metadata = { title: 'Holiday Calendar' }
 
 export default async function AttendanceSettingsPage() {
   const session = await auth()

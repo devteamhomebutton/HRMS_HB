@@ -22,15 +22,20 @@ async function main() {
 
   // ─── Departments ───────────────────────────────────────────────────────
   const departments = await Promise.all([
-    prisma.department.create({ data: { name: 'Engineering', accentColor: '#6366F1' } }),
-    prisma.department.create({ data: { name: 'Sales', accentColor: '#F59E0B' } }),
-    prisma.department.create({ data: { name: 'Marketing', accentColor: '#EC4899' } }),
-    prisma.department.create({ data: { name: 'Operations', accentColor: '#14B8A6' } }),
-    prisma.department.create({ data: { name: 'Finance', accentColor: '#3B82F6' } }),
-    prisma.department.create({ data: { name: 'People & Culture', accentColor: '#8B5CF6' } }),
+    prisma.department.create({ data: { name: 'IT', accentColor: '#3B82F6' } }),
+    prisma.department.create({ data: { name: 'Human Resource', accentColor: '#EC4899' } }),
+    prisma.department.create({ data: { name: 'Finance', accentColor: '#10B981' } }),
+    prisma.department.create({ data: { name: 'Marketing', accentColor: '#F59E0B' } }),
+    prisma.department.create({ data: { name: 'Administration', accentColor: '#8B5CF6' } }),
   ])
 
-  const [engDept, salesDept, mktDept, opsDept, finDept, peopleDept] = departments
+  const [itDept, hrDept, finDept, mktDept, adminDept] = departments
+
+  // Aliases for the rest of the seed script to remain intact
+  const engDept = itDept
+  const salesDept = adminDept
+  const opsDept = adminDept
+  const peopleDept = hrDept
   console.log('✅ Departments created')
 
   // ─── Shift ─────────────────────────────────────────────────────────────

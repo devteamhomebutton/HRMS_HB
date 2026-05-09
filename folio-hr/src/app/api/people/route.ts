@@ -9,7 +9,12 @@ const createPersonSchema = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
   email: z.string().email(),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .optional()
+    .refine((val) => !val || /^[+0-9\s-]*$/.test(val), {
+      message: 'Invalid phone number format',
+    }),
   dateOfBirth: z.string().optional(),
   dateOfJoining: z.string(),
   departmentId: z.string(),
@@ -130,6 +135,7 @@ export async function POST(req: NextRequest) {
       passwordHash,
       role: data.role,
       personId: person.id,
+      mustChangePassword: true,
     },
   })
 

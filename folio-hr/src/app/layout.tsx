@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: '%s | Folio HR',
   },
   description: 'Modern HRMS — People, Onboarding, Attendance. Built by HomeButton.',
-  icons: { icon: '/favicon.ico' },
+  icons: { icon: '/icon.png' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

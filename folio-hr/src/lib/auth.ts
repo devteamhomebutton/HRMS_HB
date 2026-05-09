@@ -25,15 +25,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const user = await db.user.findUnique({
           where: { email },
-          include: {
+          select: {
+            id: true,
+            email: true,
+            passwordHash: true,
+            role: true,
+            personId: true,
+            mustChangePassword: true,
             person: {
               select: {
-                id: true,
                 firstName: true,
                 lastName: true,
                 avatar: true,
-                jobTitle: true,
-                departmentId: true,
               },
             },
           },
@@ -49,6 +52,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           role: user.role,
           personId: user.personId,
+          mustChangePassword: user.mustChangePassword,
           name: user.person
             ? `${user.person.firstName} ${user.person.lastName}`
             : user.email,
@@ -63,6 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id
         token.role = (user as { role?: string }).role ?? 'EMPLOYEE'
         token.personId = (user as { personId?: string | null }).personId ?? null
+        token.mustChangePassword = (user as { mustChangePassword?: boolean }).mustChangePassword ?? false
       }
       return token
     },
@@ -71,6 +76,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.id as string
         session.user.role = token.role as string
         session.user.personId = token.personId as string | null
+        session.user.mustChangePassword = token.mustChangePassword as boolean
       }
       return session
     },
@@ -91,6 +97,7 @@ declare module 'next-auth' {
       email: string
       role: string
       personId: string | null
+      mustChangePassword: boolean
       name?: string | null
       image?: string | null
     }

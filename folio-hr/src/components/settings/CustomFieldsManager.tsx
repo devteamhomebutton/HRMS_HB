@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, Check } from 'lucide-react'
+import { Plus, Pencil, Trash2, Check, AlertTriangle } from 'lucide-react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -86,6 +87,9 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
   const [editingField, setEditingField] = useState<CustomFieldWithDepartment | null>(null)
   const [form, setForm] = useState<FieldFormState>(defaultForm)
   const [saving, setSaving] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [fieldToDelete, setFieldToDelete] = useState<CustomFieldWithDepartment | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   function openAddDialog() {
     setEditingField(null)
@@ -156,21 +160,29 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
     }
   }
 
-  async function handleDelete(field: CustomFieldWithDepartment) {
-    if (!window.confirm(`Delete field "${field.name}"? This cannot be undone.`)) return
-
+  async function onConfirmDelete() {
+    if (!fieldToDelete) return
+    setIsDeleting(true)
     try {
-      const res = await fetch(`/api/settings/custom-fields/${field.id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/settings/custom-fields/${fieldToDelete.id}`, { method: 'DELETE' })
       const data = (await res.json()) as { success: boolean; error?: string }
       if (!data.success) {
         toast.error(data.error ?? 'Failed to delete field')
       } else {
         toast.success('Field deleted')
+        setConfirmOpen(false)
         router.refresh()
       }
     } catch {
       toast.error('Network error')
+    } finally {
+      setIsDeleting(false)
     }
+  }
+
+  function handleDelete(field: CustomFieldWithDepartment) {
+    setFieldToDelete(field)
+    setConfirmOpen(true)
   }
 
   return (
@@ -264,6 +276,7 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{editingField ? 'Edit Custom Field' : 'Add Custom Field'}</DialogTitle>
+            <p className="sr-only">Form to {editingField ? 'edit' : 'add'} a custom field</p>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
@@ -361,6 +374,15 @@ export function CustomFieldsManager({ fields, departments }: CustomFieldsManager
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        onConfirm={onConfirmDelete}
+        isLoading={isDeleting}
+        title="Delete Field"
+        description={`Are you sure you want to delete the "${fieldToDelete?.name}" field? This action cannot be undone.`}
+      />
     </div>
   )
 }

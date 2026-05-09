@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -20,7 +19,6 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>
 
 export default function LoginPage() {
-  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -44,15 +42,16 @@ export default function LoginPage() {
       })
 
       if (result?.error) {
+        setIsLoading(false)
         toast.error('Invalid email or password')
       } else {
-        router.push('/dashboard')
-        router.refresh()
+        // We do a manual redirect here but skip the router.refresh() if not needed
+        // OR use window.location for a clean state reset which is often faster for session hydration
+        window.location.href = '/dashboard'
       }
     } catch {
-      toast.error('Something went wrong. Please try again.')
-    } finally {
       setIsLoading(false)
+      toast.error('Something went wrong. Please try again.')
     }
   }
 

@@ -11,15 +11,21 @@ import { ArrowLeft, Mail, Phone, Calendar, User } from 'lucide-react'
 
 export const metadata = { title: 'Person Profile' }
 
+import { PersonForm } from '@/components/people/PersonForm'
+
 export default async function PersonProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ edit?: string }>
 }) {
   const session = await auth()
   if (!session?.user) redirect('/login')
 
   const { id } = await params
+  const { edit } = await searchParams
+  const isEditMode = edit === 'true'
 
   const person = await db.person.findUnique({
     where: { id },
@@ -55,6 +61,12 @@ export default async function PersonProfilePage({
   if (!person) notFound()
 
   const isAdminOrHR = session.user.role === 'ADMIN' || session.user.role === 'HR'
+
+  // Only Admin/HR can edit other people. People can edit their own basic profile (though policy might vary)
+  if (isEditMode && !isAdminOrHR && session.user.personId !== id) {
+    redirect(`/people/${id}`)
+  }
+
   const activeOnboarding = person.onboardingRecords[0] ?? null
   const statusVariant =
     person.status === 'ACTIVE' ? 'active' : person.status === 'ON_LEAVE' ? 'on_leave' : 'inactive'
@@ -62,6 +74,44 @@ export default async function PersonProfilePage({
   const presentDays = person.attendanceRecords.filter(
     (r) => r.type === 'PRESENT' || r.type === 'WFH'
   ).length
+
+  if (isEditMode) {
+    const initialData = {
+      id: person.id,
+      firstName: person.firstName,
+      lastName: person.lastName,
+      email: person.email,
+      phone: person.phone ?? undefined,
+      dateOfBirth: person.dateOfBirth ? person.dateOfBirth.toISOString().split('T')[0] : undefined,
+      dateOfJoining: person.dateOfJoining.toISOString().split('T')[0],
+      departmentId: person.departmentId,
+      managerId: person.managerId,
+      jobTitle: person.jobTitle,
+      role: (person.user?.role as 'ADMIN' | 'HR' | 'MANAGER' | 'EMPLOYEE') ?? 'EMPLOYEE',
+      status: (person.status as 'ACTIVE' | 'INACTIVE' | 'ON_LEAVE') ?? 'ACTIVE',
+    }
+
+    return (
+      <div className="max-w-2xl">
+        <Link
+          href={`/people/${id}`}
+          className="inline-flex items-center gap-1.5 text-sm text-[#6B7280] hover:text-[#1A1A1A] mb-6 transition-colors"
+        >
+          <ArrowLeft size={14} />
+          Back to Profile
+        </Link>
+
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-[#1A1A1A] tracking-tight">Edit profile</h1>
+          <p className="text-[#3B414B] text-sm mt-1">
+            Update personal and employment information for {person.firstName}
+          </p>
+        </div>
+
+        <PersonForm mode="edit" initialData={initialData} />
+      </div>
+    )
+  }
 
   return (
     <div>

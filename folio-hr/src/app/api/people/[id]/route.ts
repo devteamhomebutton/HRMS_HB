@@ -6,7 +6,12 @@ import { z } from 'zod'
 const updatePersonSchema = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .optional()
+    .refine((val) => !val || /^[+0-9\s-]*$/.test(val), {
+      message: 'Invalid phone number format',
+    }),
   jobTitle: z.string().optional(),
   managerId: z.string().optional().nullable(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'ON_LEAVE']).optional(),
@@ -42,7 +47,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ success: false, error: 'Person not found' }, { status: 404 })
   }
 
-  return NextResponse.json({ success: true, data: person })
+  // Role-based visibility filtering for custom fields
+  let filteredCustomFields = person.customFieldValues
+  if (session.user.role !== 'ADMIN' && session.user.role !== 'HR') {
+    const isManager = session.user.role === 'MANAGER' && person.managerId === session.user.personId
+    const isSelf = session.user.personId === id
+    
+    filteredCustomFields = filteredCustomFields.filter((cfv) => {
+      if (cfv.field.visibility === 'ALL') return true
+      if (isManager && cfv.field.visibility === 'MANAGER_ONLY') return true
+      if (isSelf) return true // User can see their own custom fields
+      return false
+    })
+  }
+
+  const responsePerson = {
+    ...person,
+    customFieldValues: filteredCustomFields,
+  }
+
+  return NextResponse.json({ success: true, data: responsePerson })
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -66,9 +90,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ success: false, error: parsed.error.message }, { status: 400 })
   }
 
+  let updateData = parsed.data
+
+  // If standard employee editing themselves, restrict fields
+  if (session.user.role !== 'ADMIN' && session.user.role !== 'HR') {
+    updateData = {
+      firstName: parsed.data.firstName,
+      lastName: parsed.data.lastName,
+      phone: parsed.data.phone,
+      avatar: parsed.data.avatar,
+    }
+  }
+
   const person = await db.person.update({
     where: { id },
-    data: parsed.data,
+    data: updateData,
     include: { department: true },
   })
 

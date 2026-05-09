@@ -7,6 +7,7 @@ export default auth((req) => {
 
   const isAuthPage = nextUrl.pathname.startsWith('/login')
   const isApiAuth = nextUrl.pathname.startsWith('/api/auth')
+  const isForcePasswordChange = nextUrl.pathname.startsWith('/force-password-change')
   const isPublic = isAuthPage || isApiAuth
 
   if (!isLoggedIn && !isPublic) {
@@ -14,6 +15,18 @@ export default auth((req) => {
   }
 
   if (isLoggedIn && isAuthPage) {
+    return NextResponse.redirect(new URL('/dashboard', req.url))
+  }
+
+  if (isLoggedIn && session.user.mustChangePassword && !isForcePasswordChange && !isApiAuth) {
+    // Exclude API routes other than auth? No, just /api/auth is enough since they can't browse the UI.
+    // Wait, we don't want to redirect API calls to HTML pages if we can avoid it, but it's fine for simple Nextjs apps.
+    if (!nextUrl.pathname.startsWith('/api/')) {
+      return NextResponse.redirect(new URL('/force-password-change', req.url))
+    }
+  }
+
+  if (isLoggedIn && !session.user.mustChangePassword && isForcePasswordChange) {
     return NextResponse.redirect(new URL('/dashboard', req.url))
   }
 

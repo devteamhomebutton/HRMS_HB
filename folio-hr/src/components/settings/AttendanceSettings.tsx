@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, AlertTriangle } from 'lucide-react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -86,6 +87,37 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
   const [holidayForm, setHolidayForm] = useState<HolidayFormState>(defaultHolidayForm)
   const [holidaySaving, setHolidaySaving] = useState(false)
 
+  // Unified delete state
+  const [deleteConfig, setDeleteConfig] = useState<{
+    open: boolean
+    type: 'SHIFT' | 'HOLIDAY' | null
+    item: any | null
+    isLoading: boolean
+  }>({ open: false, type: null, item: null, isLoading: false })
+
+  async function onConfirmDelete() {
+    if (!deleteConfig.item || !deleteConfig.type) return
+    setDeleteConfig((prev) => ({ ...prev, isLoading: true }))
+    try {
+      const endpoint = deleteConfig.type === 'SHIFT' ? 'shifts' : 'holidays'
+      const res = await fetch(`/api/settings/${endpoint}/${deleteConfig.item.id}`, {
+        method: 'DELETE',
+      })
+      const data = (await res.json()) as { success: boolean; error?: string }
+      if (!data.success) {
+        toast.error(data.error ?? `Failed to delete ${deleteConfig.type.toLowerCase()}`)
+      } else {
+        toast.success(`${deleteConfig.type === 'SHIFT' ? 'Shift' : 'Holiday'} deleted`)
+        setDeleteConfig({ open: false, type: null, item: null, isLoading: false })
+        router.refresh()
+      }
+    } catch {
+      toast.error('Network error')
+    } finally {
+      setDeleteConfig((prev) => ({ ...prev, isLoading: false }))
+    }
+  }
+
   // ── Shift handlers ────────────────────────────────────────────────────────
 
   function openAddShift() {
@@ -162,21 +194,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
     }
   }
 
-  async function handleDeleteShift(shift: Shift) {
-    if (!window.confirm(`Delete shift "${shift.name}"?`)) return
-
-    try {
-      const res = await fetch(`/api/settings/shifts/${shift.id}`, { method: 'DELETE' })
-      const data = (await res.json()) as { success: boolean; error?: string }
-      if (!data.success) {
-        toast.error(data.error ?? 'Failed to delete shift')
-      } else {
-        toast.success('Shift deleted')
-        router.refresh()
-      }
-    } catch {
-      toast.error('Network error')
-    }
+  function handleDeleteShift(shift: Shift) {
+    setDeleteConfig({ open: true, type: 'SHIFT', item: shift, isLoading: false })
   }
 
   // ── Holiday handlers ──────────────────────────────────────────────────────
@@ -244,21 +263,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
     }
   }
 
-  async function handleDeleteHoliday(holiday: Holiday) {
-    if (!window.confirm(`Delete holiday "${holiday.name}"?`)) return
-
-    try {
-      const res = await fetch(`/api/settings/holidays/${holiday.id}`, { method: 'DELETE' })
-      const data = (await res.json()) as { success: boolean; error?: string }
-      if (!data.success) {
-        toast.error(data.error ?? 'Failed to delete holiday')
-      } else {
-        toast.success('Holiday deleted')
-        router.refresh()
-      }
-    } catch {
-      toast.error('Network error')
-    }
+  function handleDeleteHoliday(holiday: Holiday) {
+    setDeleteConfig({ open: true, type: 'HOLIDAY', item: holiday, isLoading: false })
   }
 
   const currentYear = new Date().getFullYear()
@@ -266,8 +272,8 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1A1A] tracking-tight">Attendance Settings</h1>
-        <p className="text-sm text-[#6B7280] mt-1">Configure shifts and holidays</p>
+        <h1 className="text-2xl font-bold text-[#1A1A1A] tracking-tight">Holiday Calendar</h1>
+        <p className="text-sm text-[#6B7280] mt-1">Configure holidays and work shifts</p>
       </div>
 
       {/* ── Shifts Section ──────────────────────────────────────────────── */}
@@ -434,6 +440,7 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{editingShift ? 'Edit Shift' : 'Add Shift'}</DialogTitle>
+            <p className="sr-only">Configure shift timing and work days</p>
           </DialogHeader>
 
           <form onSubmit={handleShiftSubmit} className="space-y-4 pt-2">
@@ -533,6 +540,7 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>{editingHoliday ? 'Edit Holiday' : 'Add Holiday'}</DialogTitle>
+            <p className="sr-only">Set holiday name, date and type</p>
           </DialogHeader>
 
           <form onSubmit={handleHolidaySubmit} className="space-y-4 pt-2">
@@ -585,6 +593,15 @@ export function AttendanceSettings({ shifts, holidays }: AttendanceSettingsProps
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={deleteConfig.open}
+        onOpenChange={(open) => setDeleteConfig((prev) => ({ ...prev, open }))}
+        onConfirm={onConfirmDelete}
+        isLoading={deleteConfig.isLoading}
+        title={deleteConfig.type === 'SHIFT' ? 'Delete Shift' : 'Delete Holiday'}
+        description={`Are you sure you want to delete "${deleteConfig.item?.name}"? This action cannot be undone.`}
+      />
     </div>
   )
 }

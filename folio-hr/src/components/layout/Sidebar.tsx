@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
@@ -12,9 +13,12 @@ import {
   Network,
   LogOut,
   ChevronRight,
+  Calendar,
+  Megaphone,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 interface NavItem {
   label: string
@@ -25,6 +29,7 @@ interface NavItem {
 const workspaceNav: NavItem[] = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
   { label: 'People', href: '/people', icon: Users },
+  { label: 'Announcements', href: '/announcements', icon: Megaphone },
   { label: 'Onboarding', href: '/onboarding', icon: ClipboardList },
   { label: 'Attendance', href: '/attendance', icon: Clock },
   { label: 'AI Copilot', href: '/ai-copilot', icon: Bot },
@@ -33,7 +38,7 @@ const workspaceNav: NavItem[] = [
 const configureNav: NavItem[] = [
   { label: 'People Settings', href: '/settings/people', icon: Users },
   { label: 'Hierarchy', href: '/settings/hierarchy', icon: Network },
-  { label: 'Attendance', href: '/settings/attendance', icon: Clock },
+  { label: 'Holiday Calendar', href: '/settings/attendance', icon: Calendar },
 ]
 
 function NavLink({ item }: { item: NavItem }) {
@@ -65,6 +70,9 @@ function NavLink({ item }: { item: NavItem }) {
 
 export function Sidebar() {
   const { data: session } = useSession()
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
   const role = session?.user?.role ?? 'EMPLOYEE'
   const isAdminOrHR = role === 'ADMIN' || role === 'HR'
   const initials = session?.user?.name
@@ -147,15 +155,15 @@ export function Sidebar() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-[#1A1A1A] truncate">
+            <p className="text-sm font-medium text-[#1A1A1A] truncate group-hover:text-[#6347AE] transition-colors">
               {session?.user?.name ?? 'User'}
             </p>
-            <p className="text-xs text-[#6B7280] truncate capitalize">
+            <p className="text-xs text-[#6B7280] truncate capitalize group-hover:text-[#6347AE]/70 transition-colors">
               {role.toLowerCase()}
             </p>
           </div>
           <button
-            onClick={() => signOut({ callbackUrl: '/login' })}
+            onClick={() => setShowLogoutConfirm(true)}
             className="opacity-0 group-hover:opacity-100 transition-opacity text-[#6B7280] hover:text-[#6347AE]"
             title="Sign out"
           >
@@ -163,6 +171,21 @@ export function Sidebar() {
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={showLogoutConfirm}
+        onOpenChange={setShowLogoutConfirm}
+        title="Sign Out"
+        description="Are you sure you want to sign out of your account?"
+        confirmText="Sign Out"
+        cancelText="Stay logged in"
+        variant="default"
+        isLoading={isLoggingOut}
+        onConfirm={async () => {
+          setIsLoggingOut(true)
+          await signOut({ callbackUrl: '/login' })
+        }}
+      />
     </aside>
   )
 }

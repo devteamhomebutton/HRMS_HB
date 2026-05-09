@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Pencil, Trash2, Plus } from 'lucide-react'
+import { Pencil, Trash2, Plus, AlertTriangle } from 'lucide-react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -46,21 +47,20 @@ interface DeptFormState {
 
 const defaultForm: DeptFormState = {
   name: '',
-  accentColor: '#6347AE',
+  accentColor: '#3B82F6',
   headId: '__none__',
 }
 
 const PRESET_COLORS = [
-  '#6347AE',
-  '#9A84D6',
-  '#F59E0B',
-  '#10B981',
-  '#3B82F6',
-  '#EF4444',
-  '#EC4899',
-  '#9A84D6',
-  '#06B6D4',
-  '#84CC16',
+  '#3B82F6', // IT Blue
+  '#EC4899', // HR Pink
+  '#10B981', // Finance Emerald
+  '#F59E0B', // Marketing Amber
+  '#8B5CF6', // Administration Violet
+  '#6347AE', // Brand Purple
+  '#06B6D4', // Cyan
+  '#EF4444', // Red
+  '#84CC16', // Lime
 ]
 
 export function DepartmentsManager({ departments, people }: DepartmentsManagerProps) {
@@ -69,6 +69,9 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
   const [editingDept, setEditingDept] = useState<DepartmentWithCount | null>(null)
   const [form, setForm] = useState<DeptFormState>(defaultForm)
   const [saving, setSaving] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [deptToDelete, setDeptToDelete] = useState<DepartmentWithCount | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   function openAddDialog() {
     setEditingDept(null)
@@ -129,25 +132,33 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
     }
   }
 
-  async function handleDelete(dept: DepartmentWithCount) {
-    if (dept.memberCount > 0) {
-      toast.error(`Cannot delete — department has ${dept.memberCount} member(s)`)
-      return
-    }
-    if (!window.confirm(`Delete department "${dept.name}"?`)) return
-
+  async function onConfirmDelete() {
+    if (!deptToDelete) return
+    setIsDeleting(true)
     try {
-      const res = await fetch(`/api/settings/departments/${dept.id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/settings/departments/${deptToDelete.id}`, { method: 'DELETE' })
       const data = (await res.json()) as { success: boolean; error?: string }
       if (!data.success) {
         toast.error(data.error ?? 'Failed to delete')
       } else {
         toast.success('Department deleted')
+        setConfirmOpen(false)
         router.refresh()
       }
     } catch {
       toast.error('Network error')
+    } finally {
+      setIsDeleting(false)
     }
+  }
+
+  function handleDelete(dept: DepartmentWithCount) {
+    if (dept.memberCount > 0) {
+      toast.error(`Cannot delete — department has ${dept.memberCount} member(s)`)
+      return
+    }
+    setDeptToDelete(dept)
+    setConfirmOpen(true)
   }
 
   function getHeadName(headId: string | null): string {
@@ -229,6 +240,7 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{editingDept ? 'Edit Department' : 'Add Department'}</DialogTitle>
+            <p className="sr-only">Form to {editingDept ? 'edit' : 'add'} a department</p>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
@@ -301,6 +313,15 @@ export function DepartmentsManager({ departments, people }: DepartmentsManagerPr
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        onConfirm={onConfirmDelete}
+        isLoading={isDeleting}
+        title="Delete Department"
+        description={`Are you sure you want to delete the "${deptToDelete?.name}" department? This action cannot be undone.`}
+      />
     </section>
   )
 }
